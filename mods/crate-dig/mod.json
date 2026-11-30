@@ -1,0 +1,11 @@
+{
+  "id": "crate-dig",
+  "name": "Crate Dig",
+  "version": "0.1.0",
+  "description": "Browse your album library one random cover at a time, like flipping through a record crate.",
+  "renderer": "renderer.js",
+  "platforms": ["darwin", "win32"],
+  "requiresRestart": true,
+  "defaultEnabled": true,
+  "bundled": true
+}

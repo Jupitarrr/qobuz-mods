@@ -226,6 +226,10 @@ async function main() {
     sources.some((source) => source.id === 'mods-menu'),
     'renderer sources include the mods menu',
   );
+  assert(
+    sources.some((source) => source.id === 'crate-dig'),
+    'renderer sources include crate-dig',
+  );
 
   const win = new FakeWindow();
   fakeApp.emit('browser-window-created', {}, win);
@@ -329,6 +333,7 @@ async function main() {
   const mods = await fakeIpcMain.invoke('qobuzmods:list');
   assert(mods.mods.some((m) => m.id === 'mods-menu' && m.core), 'core menu listed');
   assert(mods.mods.some((m) => m.id === 'now-playing'), 'now-playing listed');
+  assert(mods.mods.some((m) => m.id === 'crate-dig'), 'crate-dig listed');
   assert(!mods.mods.some((m) => m.id === 'last-played'), 'last-played is gone');
 
   fakeApp.emit('before-quit');

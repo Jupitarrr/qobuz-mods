@@ -21,6 +21,9 @@ claimed as supported** until tested.
 - **Now Playing** (macOS): track metadata, artwork, duration, elapsed time, play/pause state,
   and next/previous/toggle from Control Center / media keys. Uses the existing
   `MPNowPlayingInfoCenter` / `MPRemoteCommandCenter` N-API addon.
+- **Crate Dig**: a **Crate dig** button on the Albums toolbar opens a shuffled,
+  stacked-cover browser backed by the local library. Click the cover to play, use
+  ← / → to browse, and Esc to close.
 - `doctor`, `patch`, `restore`, `update`, `list`, and `build-native` commands.
 - Headless loader smoke test (`npm run test:smoke`).
 
@@ -208,6 +211,7 @@ runtime/loader.js           injected main-process loader + player bridge + IPC
 runtime/renderer.js         renderer preload (bridge + renderer mod eval)
 mods/now-playing/           macOS MPNowPlayingInfoCenter addon + main mod
 mods/mods-menu/             core user-menu item + mods panel
+mods/crate-dig/             Albums toolbar shuffled-crate browser
 scripts/build-native.sh     builds the macOS N-API addon
 test/loader-smoke.js        headless fake-Electron loader test
 install.sh / uninstall.sh   local or curl-based bootstrap, patch/unpatch
