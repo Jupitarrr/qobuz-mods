@@ -756,7 +756,7 @@
   function getHistory() {
     if (state.history) return state.history;
     const contexts = findAppContexts();
-    state.store = contexts.store;
+    if (contexts.store) state.store = contexts.store;
     if (contexts.history) attachHistory(contexts.history);
     return state.history;
   }
@@ -782,6 +782,37 @@
   function normalizeRoute(pathname) {
     const normalized = String(pathname || '').replace(/\/+$/, '');
     return normalized || '/';
+  }
+
+  // Qobuz's library page lives at `/user-library/:entryId?`. Without an entry
+  // in the URL it renders the first *enabled* library entry, which can be
+  // Albums. That happens on startup when "remember my selected filters"
+  // restores the library with the albums entry already selected, so pathname
+  // alone is not enough to know whether the albums view is on screen.
+  function resolveLibraryEntryId(pathname) {
+    const path = normalizeRoute(pathname);
+    if (path !== '/user-library' && !path.startsWith('/user-library/')) return null;
+
+    const store = getStore();
+    if (!store) return null;
+
+    try {
+      const library = store.getState().userLibrary;
+      const entries = library && library.entries;
+      const list = entries && Array.isArray(entries.list) ? entries.list : null;
+      const infos = entries && entries.infos ? entries.infos : null;
+      if (!list || !infos) return null;
+
+      const enabled = list.filter((id) => infos[id] && infos[id].enabled);
+      const fromPath = path === '/user-library' ? '' : path.slice('/user-library/'.length);
+      return fromPath && enabled.includes(fromPath) ? fromPath : enabled[0] || null;
+    } catch {
+      return null;
+    }
+  }
+
+  function showsAlbumsView(pathname) {
+    return resolveLibraryEntryId(pathname) === 'releases';
   }
 
   function playRelease(album) {
@@ -1170,7 +1201,10 @@
   }
 
   function syncToolbarButton() {
-    if (normalizeRoute(currentRoutePath()) !== ROUTE) {
+    const route = currentRoutePath();
+    const normalized = normalizeRoute(route);
+    const onAlbums = normalized === ROUTE || showsAlbumsView(normalized);
+    if (!onAlbums) {
       removeToolbarButton();
       closeModal();
       return;
